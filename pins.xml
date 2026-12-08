@@ -7,6 +7,24 @@
   <language>en-us</language>
   <atom:link href="https://www.theeverythingeducator.com/pins.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>Todo Sobre Mí GRATIS</title>
+    <link>https://www.theeverythingeducator.com/free/todo-sobre-mi/</link>
+    <guid isPermaLink="false">1o90gli</guid>
+    <description>Actividad Editable · All About Me in Spanish FREE</description>
+    <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+    <enclosure url="https://www.theeverythingeducator.com/pins/todo-sobre-mi-berry.jpg" type="image/jpeg"/>
+    <media:content url="https://www.theeverythingeducator.com/pins/todo-sobre-mi-berry.jpg" type="image/jpeg" medium="image"/>
+  </item>
+  <item>
+    <title>Weekend News</title>
+    <link>https://www.theeverythingeducator.com/free/weekend-news/</link>
+    <guid isPermaLink="false">1norxqq</guid>
+    <description>Editable Monday Morning Writing Template Primary Grades</description>
+    <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+    <enclosure url="https://www.theeverythingeducator.com/pins/weekend-news-berry.jpg" type="image/jpeg"/>
+    <media:content url="https://www.theeverythingeducator.com/pins/weekend-news-berry.jpg" type="image/jpeg" medium="image"/>
+  </item>
+  <item>
     <title>Realidades 1 Capitulo 1A FREE Study Guide</title>
     <link>https://www.theeverythingeducator.com/free/realidades-1-capitulo-1a-study-guide/</link>
     <guid isPermaLink="false">1kutva7</guid>
@@ -257,24 +275,6 @@
     <pubDate>Fri, 20 Nov 2026 12:00:00 GMT</pubDate>
     <enclosure url="https://www.theeverythingeducator.com/pins/weekend-news-teal.jpg" type="image/jpeg"/>
     <media:content url="https://www.theeverythingeducator.com/pins/weekend-news-teal.jpg" type="image/jpeg" medium="image"/>
-  </item>
-  <item>
-    <title>Recursos Gratis en Español</title>
-    <link>https://www.theeverythingeducator.com/free/recursos-en-espanol/</link>
-    <guid isPermaLink="false">7j2rtq</guid>
-    <description>Banderines, Etiquetas y Carteles para el Salón</description>
-    <pubDate>Thu, 19 Nov 2026 12:00:00 GMT</pubDate>
-    <enclosure url="https://www.theeverythingeducator.com/pins/recursos-en-espanol-teal.jpg" type="image/jpeg"/>
-    <media:content url="https://www.theeverythingeducator.com/pins/recursos-en-espanol-teal.jpg" type="image/jpeg" medium="image"/>
-  </item>
-  <item>
-    <title>Todo Sobre Mí GRATIS</title>
-    <link>https://www.theeverythingeducator.com/free/todo-sobre-mi/</link>
-    <guid isPermaLink="false">1t9yssq</guid>
-    <description>Actividad Editable · All About Me in Spanish FREE</description>
-    <pubDate>Thu, 19 Nov 2026 12:00:00 GMT</pubDate>
-    <enclosure url="https://www.theeverythingeducator.com/pins/todo-sobre-mi-teal.jpg" type="image/jpeg"/>
-    <media:content url="https://www.theeverythingeducator.com/pins/todo-sobre-mi-teal.jpg" type="image/jpeg" medium="image"/>
   </item>
 </channel>
 </rss>
