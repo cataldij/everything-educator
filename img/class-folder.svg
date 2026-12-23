@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="330" viewBox="0 0 540 330">
+      <g stroke="#10233d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(60 122) scale(0.7692307692307693)" fill="#fff8df" stroke="none" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17Z"/><path transform="translate(86 98) scale(0.46153846153846156)" fill="#ffca4a" stroke="none" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17Z"/><path transform="translate(442 232) scale(1)" fill="#ffca4a" stroke="none" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17Z"/><path transform="translate(470 206) scale(0.46153846153846156)" fill="#fff8df" stroke="none" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17Z"/><path transform="translate(110 261) scale(0.5384615384615384)" fill="#fff8df" stroke="none" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17Z"/><path transform="translate(413 58) scale(0.5384615384615384)" fill="#fff8df" stroke="none" d="M0-17Q1-2 13 0Q1 2 0 17Q-1 2-13 0Q-1-2 0-17Z"/><g transform="rotate(-6 260 164)">
+    <path fill="#e99940" d="M111 257V79Q111 55 135 55H200L235 84H390Q408 84 408 102V260Q408 284 388 284H135Q111 284 111 257Z"/>
+    <path fill="#95e4ea" d="M136 153L148 24 262 42 263 193Z"/>
+    <path fill="#ff8e72" d="M242 197L230 65 373 43 387 196Z"/>
+    <path fill="#fff8df" d="M156 177L163 66 346 85 343 180Z"/>
+    <path d="M193 92l126 13M191 114l68 7" stroke="#86b1d2" stroke-width="6"/>
+    <path fill="#ffca4a" d="M111 256L92 152Q90 130 112 130H405Q430 130 425 155L402 260Q399 280 381 280H133Q115 280 111 256Z"/>
+    <path stroke="#ffed9a" stroke-width="8" d="M111 162Q106 144 122 144H345M365 144h11" fill="none"/>
+    <g transform="translate(255 205) scale(1.275)" fill="#10233d" stroke="none">
+    <ellipse cx="-52" cy="13" rx="14" ry="7" fill="#ff947b"/><ellipse cx="52" cy="13" rx="14" ry="7" fill="#ff947b"/>
+    <ellipse cx="-40" rx="8.2" ry="13"/><ellipse cx="-38" cy="-5" rx="2.6" ry="3" fill="white"/>
+    <path stroke="#10233d" stroke-width="7" fill="none" d="M30 1q10-15 20 0"/>
+    <path fill="none" stroke="#10233d" stroke-width="5" d="M-12 5Q0 23 12 5"/></g>
+  </g></g></svg>
