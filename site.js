@@ -132,6 +132,19 @@ var EETeach = (function () {
     return out;
   }
 
+  /** Fill open slots with undated topics before reaching into a future season. */
+  function forWeek(all, ref) {
+    var dated = all.filter(function (item) { return !!item.when; });
+    var topics = all.filter(function (item) { return item.kind === 'topic'; });
+    var chosen = pick(dated, ref, 4, 3);
+    if (!topics.length) return chosen;
+    var ready = chosen.filter(function (p) { return p.live || p.occ.start <= addDays(ref, 7); });
+    for (var i = 0; ready.length < 3 && i < topics.length; i++) {
+      ready.push({ lesson: topics[i], occ: null, live: true });
+    }
+    return ready;
+  }
+
   /** Date-tile text for an occurrence: { big, mon, sub }. A whole-month lesson shows the month and "All month". */
   function tile(l, occ) {
     var p = parts(occ.start), q = parts(occ.end);
@@ -229,7 +242,7 @@ var EETeach = (function () {
   return {
     MONTH: MONTH, SHORT: SHORT, iso: iso, addDays: addDays, weekday: weekday, nth: nth, windowFor: windowFor,
     occurrences: occurrences, state: state, primary: primary, week: week, rangeLabel: rangeLabel, dayLabel: dayLabel,
-    pick: pick, tile: tile, cardHtml: cardHtml, esc: esc,
+    pick: pick, forWeek: forWeek, tile: tile, cardHtml: cardHtml, esc: esc,
     monthHint: monthHint, dateText: dateText, dateShort: dateShort, occShort: occShort, heroHtml: heroHtml, coverMedia: coverMedia,
   };
 }());
@@ -300,7 +313,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EETeach;
       }
       if (ok) out.push({ e: e, s: score });
     });
-    out.sort(function (a, b) { return (b.s - a.s) || ((ORDER[a.e.y] || 9) - (ORDER[b.e.y] || 9)) || a.e.t.localeCompare(b.e.t); });
+    out.sort(function (a, b) { return (b.s - a.s) || ((ORDER[a.e.y] == null ? 9 : ORDER[a.e.y]) - (ORDER[b.e.y] == null ? 9 : ORDER[b.e.y])) || a.e.t.localeCompare(b.e.t); });
     return out.slice(0, max).map(function (o) { return o.e; });
   }
   function render(list, ul, q) {
@@ -377,6 +390,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EETeach;
         }
         return;
       }
+      if (d.querySelector('dialog[open], .dk-ov')) return;
       var tg = (d.activeElement && d.activeElement.tagName) || '';
       var typing = /INPUT|TEXTAREA|SELECT/.test(tg) || (d.activeElement && d.activeElement.isContentEditable);
       if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openOv(''); }
@@ -389,11 +403,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EETeach;
         var v = hi.value.trim();
         loadIndex(function () { render(search(v, 6), hl, v); });
       });
-      hi.addEventListener('keydown', function (e) { arrowNav(e, hl, hi); });
-      hl.addEventListener('keydown', function (e) { arrowNav(e, hl, hi); });
+      hi.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !hl.hidden) { e.preventDefault(); hl.hidden = true; } else arrowNav(e, hl, hi); });
+      hl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { hl.hidden = true; hi.focus(); } else arrowNav(e, hl, hi); });
       hf.addEventListener('submit', function (e) { e.preventDefault(); var a = $('a', hl); if (a) { location.href = a.href; } else { openOv(hi.value); } });
       d.addEventListener('click', function (e) { if (!hf.contains(e.target)) hl.hidden = true; });
       hi.addEventListener('focus', function () { loadIndex(function () {}); });
+      hf.addEventListener('focusout', function (e) { if (e.relatedTarget && !hf.contains(e.relatedTarget)) hl.hidden = true; });
     }
   }
 
@@ -427,7 +442,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EETeach;
 
   // lessons: the date function runs again for the visitor's own day (the build wrote the dates for the day of the
   // build). EETeach (teach-core.cjs) is placed ahead of this file. Every lesson date on a page (the chips on the cards,
-  // the lesson page) is recomputed for the visitor's year, and the home re-picks "Teach this week" and the hero.
+  // the lesson page) is recomputed for the visitor's year, and the home re-picks "Teach this week".
   var lessonsEl = $('#ee-lessons');
   var bySlug = {}, todayIso = '';
   var loadDeckAssets = function (cb) {
@@ -459,47 +474,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EETeach;
       if (tw) {
         var wk = EETeach.week(todayIso);
         if (wk.ref !== tw.getAttribute('data-ref')) {
-          var picks = EETeach.pick(L, wk.ref, 4, 3);
+          var picks = EETeach.forWeek(L, wk.ref);
           $$('[data-week-range]').forEach(function (n) { n.textContent = EETeach.rangeLabel(wk.start, wk.end); });
           var lg = $('[data-lesson-grid]', tw);
           if (lg) {
             lg.className = 'lgrid n' + picks.length;
-            lg.innerHTML = picks.map(function (p, i) {
-              return EETeach.cardHtml(p.lesson, p.occ, up, { big: i === 0, sizes: i === 0 ? '(min-width:1024px) 560px, (min-width:640px) 90vw, 78vw' : '(min-width:1024px) 280px, (min-width:640px) 45vw, 78vw' });
+            lg.innerHTML = picks.map(function (p) {
+              return EETeach.cardHtml(p.lesson, p.occ, up, { sizes: '(min-width:1024px) 410px, (min-width:640px) 44vw, 84vw' });
             }).join('');
           }
-          var hb = $('[data-hero-board]');
-          if (hb && picks.length) hb.innerHTML = EETeach.heroHtml(picks[0].lesson, up);
           tw.setAttribute('data-ref', wk.ref);
         }
       }
     }
-  }
-
-  // the home hero: a lesson with a deck plays a few of its slides in the screen; the others keep their cover photo.
-  var heroDecks = null;
-  var hdEl = $('#ee-hero-decks');
-  if (hdEl) { try { heroDecks = JSON.parse(hdEl.textContent); } catch (e) { heroDecks = null; } }
-  var mountHero = function () {
-    var frame = $('[data-hero-frame]');
-    if (!frame || !heroDecks || frame.classList.contains('is-deck')) return;
-    var deck = heroDecks[frame.getAttribute('data-slug')];
-    if (!deck) return;
-    loadDeckAssets(function (ok) {
-      if (!ok || !window.EEDeck || !EEDeck.mount || frame.classList.contains('is-deck')) return;
-      try {
-        var host = d.createElement('div');
-        host.className = 'hs-deck';
-        host.setAttribute('inert', '');
-        frame.appendChild(host);
-        EEDeck.mount(host, deck, { mini: true, autoplay: 3500 });
-        frame.classList.add('is-deck');
-      } catch (e) { /* the cover photo stays */ }
-    });
-  };
-  if (heroDecks) {
-    var startHero = function () { setTimeout(mountHero, 250); };
-    if (d.readyState === 'complete') startHero(); else window.addEventListener('load', startHero);
   }
 
   // the home: the month's questions (articles whose frontmatter names the month) and the newest of the rest
@@ -633,4 +620,164 @@ if (typeof module !== 'undefined' && module.exports) module.exports = EETeach;
       else fallback();
     });
   });
+}());
+
+// Each warm-up falls back to a real lesson URL when dialogs are unavailable.
+(function () {
+  'use strict';
+  // Both the knob and the channel rocker tune the same receiver.
+  for (const tv of document.querySelectorAll('[data-tv]')) {
+    const channels = Array.from(tv.querySelectorAll('[data-show]'));
+    if (channels.length < 2) continue;
+    let current = 0;
+    const number = tv.querySelector('[data-number]');
+    const dial = tv.querySelector('.dial');
+    function turn(delta) {
+      const focused = channels[current] === document.activeElement;
+      tv.classList.add('tuned');
+      channels[current].hidden = true;
+      current = (current + delta + channels.length) % channels.length;
+      number.textContent = String(current + 1).padStart(2,'0');
+      dial.style.transform = 'rotate('+(-44 + current * 44)+'deg)';
+      channels[current].hidden = false;
+      if (focused) channels[current].focus({preventScroll:true});
+    }
+    tv.querySelector('.tube-controls').hidden = false;
+    tv.querySelectorAll('[data-turn]').forEach(btn => btn.addEventListener('click', () => turn(Number(btn.dataset.turn))));
+    tv.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      turn(e.key === 'ArrowLeft' ? -1 : 1);
+    });
+    // A horizontal gesture changes channels. Keep vertical scrolling and zoom native.
+    let start = null, downAt = 0;
+    const screen = tv.querySelector('.glass');
+    screen.addEventListener('touchstart', e => {
+      downAt = e.timeStamp;
+      start = e.touches.length === 1 ? e.touches[0] : null;
+    }, {passive:true});
+    screen.addEventListener('touchcancel', () => { start=null; });
+    screen.addEventListener('touchend', e => {
+      if (!start || !e.changedTouches.length) return;
+      const end=e.changedTouches[0];
+      const x=end.clientX-start.clientX, y=end.clientY-start.clientY;
+      start=null;
+      // Touch browsers can suppress the first click on a freshly tuned image.
+      // Activate a short, stationary tap once, leaving presses and scrolling native.
+      if (e.cancelable && !e.defaultPrevented && Math.hypot(x,y)<9 &&
+          e.timeStamp-downAt<400 && channels[current].contains(e.target)) {
+        e.preventDefault();
+        channels[current].click();
+        return;
+      }
+      if (Math.abs(x)<38 || Math.abs(x)<Math.abs(y)*1.6) return;
+      if (e.cancelable) e.preventDefault();
+      turn(x<0 ? 1 : -1);
+    }, {passive:false});
+  }
+
+  for (const link of document.querySelectorAll('[data-open]')) {
+    const modal = document.getElementById(link.dataset.open);
+    if (!modal || !modal.showModal) continue;
+    const options = Array.from(modal.querySelectorAll('[data-pick]'));
+    const answer = Number(modal.dataset.answer);
+    const result = modal.querySelector('.warm-result > div');
+    const retry = modal.querySelector('[data-repeat]');
+    function reset() {
+      result.hidden = retry.hidden = true;
+      modal.classList.remove('answered');
+      options.forEach(btn => {
+        btn.removeAttribute('aria-disabled');
+        btn.classList.remove('right', 'wrong');
+      });
+    }
+    link.addEventListener('click', e => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      reset();
+      modal.showModal();
+      modal.scrollTop = 0;
+      document.documentElement.classList.add('trying');
+    });
+    modal.addEventListener('close', () => document.documentElement.classList.remove('trying'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+    modal.querySelector('[data-close]').addEventListener('click', () => modal.close());
+    retry.addEventListener('click', () => {
+      reset();
+      options[0].focus({preventScroll: true});
+      modal.scrollTop = 0;
+    });
+    options.forEach((btn, i) => btn.addEventListener('click', () => {
+      if (!result.hidden) return;
+      options.forEach(b => b.setAttribute('aria-disabled', 'true'));
+      options[answer].classList.add('right');
+      if (i !== answer) btn.classList.add('wrong');
+      result.querySelector('b').textContent = i === answer ? 'Exactly!' : 'Look again.';
+      modal.classList.add('answered');
+      result.hidden = retry.hidden = false;
+      const bottom = retry.getBoundingClientRect().bottom - modal.querySelector('.warm-actions').getBoundingClientRect().top;
+      if (bottom > 0) modal.scrollTop += bottom + 16;
+    }));
+  }
+
+  // Close the mobile menu from the keyboard.
+  const menu = document.querySelector('.topbar');
+  const toggle = document.querySelector('.menu-btn');
+  if (menu && toggle) {
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        toggle.click();
+        toggle.focus();
+      }
+    });
+  }
+
+  const shelf = document.querySelector('.pshelf');
+  const shelfNav = document.querySelector('.shelf-nav');
+  if (shelf && shelfNav) {
+    const buttons = shelfNav.querySelectorAll('button');
+    const refresh = () => {
+      const end = shelf.scrollWidth - shelf.clientWidth;
+      shelfNav.hidden = end < 2;
+      buttons[0].disabled = shelf.scrollLeft < 2;
+      buttons[1].disabled = shelf.scrollLeft >= end - 2;
+    };
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      const amount = (shelf.firstElementChild.offsetWidth + parseFloat(getComputedStyle(shelf).gap));
+      shelf.scrollBy({left: Number(btn.dataset.move) * amount * Math.max(1, Math.floor(shelf.clientWidth / amount)),
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    }));
+    shelf.addEventListener('scroll', refresh, {passive:true});
+    window.addEventListener('resize', refresh);
+    refresh();
+  }
+
+  // The full catalog stays in the generated HTML, including when JS is off.
+  for (const panel of document.querySelectorAll('[data-catalog]')) {
+    const search = panel.querySelector('input');
+    const reset = panel.querySelector('button');
+    const status = panel.querySelector('[role=status]');
+    const items = Array.from(document.querySelectorAll(panel.dataset.catalog));
+    if (!items.length) continue;
+    const clean = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const labels = items.map(a => clean(a.textContent + ' ' + (a.dataset.subjects || '') + ' ' + a.getAttribute('href').replace(/[-/]/g, ' ')));
+    const groups = Array.from(document.querySelectorAll('[data-catalog-group]'));
+    function filter() {
+      const terms = clean(search.value).trim().split(/\s+/);
+      let count = 0;
+      items.forEach((item,i) => {
+        item.hidden = !terms.every(t => labels[i].includes(t));
+        if (!item.hidden) count++;
+      });
+      for (const group of groups) group.hidden = !group.querySelector(panel.dataset.catalog.split(',').map(sel => sel + ':not([hidden])').join(','));
+      const jump = document.querySelector('a[href="#by-subject"]');
+      if (jump) jump.hidden = document.getElementById('by-subject').hidden;
+      reset.hidden = !search.value;
+      status.textContent = count ? count + ' of ' + items.length + ' ' + panel.dataset.noun : 'No matches. Try a different word.';
+    }
+    search.addEventListener('input', filter);
+    reset.addEventListener('click', () => { search.value = ''; filter(); search.focus(); });
+    panel.hidden = false;
+    filter();
+  }
 }());
